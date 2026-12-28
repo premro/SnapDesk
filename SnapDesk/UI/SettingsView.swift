@@ -61,6 +61,7 @@ struct SettingsView: View {
             Section("Startup") {
                 Toggle("Launch SnapDesk at Login", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, enabled in
+                        preferences.launchAtLoginPreferred = enabled
                         if let error = LaunchAtLoginService.setEnabled(enabled) {
                             loginStatusMessage = error.localizedDescription
                             launchAtLogin = LaunchAtLoginService.isEnabled

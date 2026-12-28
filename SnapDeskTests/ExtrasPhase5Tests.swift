@@ -143,6 +143,11 @@ struct ExtrasPhase5Tests {
         #expect(prefs.openEditorAfterCapture == false)
         #expect(prefs.showFloatingThumbnail == true)
         #expect(prefs.clipboardHistoryEnabled == true)
+        #expect(prefs.launchAtLoginPreferred == true)
+
+        prefs.launchAtLoginPreferred = false
+        let reloaded = AppPreferences(defaults: defaults)
+        #expect(reloaded.launchAtLoginPreferred == false)
 
         let image = try #require(makeTextImage(text: "CLIP"))
         let testPasteboard = NSPasteboard.withUniqueName()

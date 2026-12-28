@@ -228,7 +228,7 @@ private struct ScrollingHUDView: View {
                 }
                 .controlSize(.small)
 
-                Button("Finish & Edit") {
+                Button("Finish") {
                     onFinish()
                 }
                 .buttonStyle(.borderedProminent)

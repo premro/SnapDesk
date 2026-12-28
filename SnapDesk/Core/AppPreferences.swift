@@ -35,6 +35,10 @@ final class AppPreferences {
         didSet { defaults.set(clipboardHistoryEnabled, forKey: Keys.clipboardHistoryEnabled) }
     }
 
+    var launchAtLoginPreferred: Bool {
+        didSet { defaults.set(launchAtLoginPreferred, forKey: Keys.launchAtLoginPreferred) }
+    }
+
     var exportFormat: ExportImageFormat {
         didSet { defaults.set(exportFormat.rawValue, forKey: Keys.exportFormat) }
     }
@@ -74,6 +78,7 @@ final class AppPreferences {
         self.openEditorAfterCapture = defaults.object(forKey: Keys.openEditorAfterCapture) as? Bool ?? false
         self.autoCopyAfterCapture = defaults.object(forKey: Keys.autoCopyAfterCapture) as? Bool ?? true
         self.clipboardHistoryEnabled = defaults.object(forKey: Keys.clipboardHistoryEnabled) as? Bool ?? true
+        self.launchAtLoginPreferred = defaults.object(forKey: Keys.launchAtLoginPreferred) as? Bool ?? true
 
         if let formatRaw = defaults.string(forKey: Keys.exportFormat),
            let format = ExportImageFormat(rawValue: formatRaw) {
@@ -133,6 +138,7 @@ final class AppPreferences {
         static let openEditorAfterCapture = "snapdesk.openEditorAfterCapture"
         static let autoCopyAfterCapture = "snapdesk.autoCopyAfterCapture"
         static let clipboardHistoryEnabled = "snapdesk.clipboardHistoryEnabled"
+        static let launchAtLoginPreferred = "snapdesk.launchAtLoginPreferred"
         static let exportFormat = "snapdesk.exportFormat"
         static let jpegQuality = "snapdesk.jpegQuality"
         static let filenameTemplate = "snapdesk.filenameTemplate"

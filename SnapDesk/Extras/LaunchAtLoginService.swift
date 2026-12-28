@@ -33,6 +33,20 @@ enum LaunchAtLoginService {
         }
     }
 
+    @discardableResult
+    static func syncOnAppLaunch(preferences: AppPreferences) -> Error? {
+        let env = ProcessInfo.processInfo.environment
+        let args = ProcessInfo.processInfo.arguments
+        if env["XCTestConfigurationFilePath"] != nil || args.contains(where: { $0.hasPrefix("--uitest-") }) {
+            return nil
+        }
+        guard preferences.launchAtLoginPreferred else { return nil }
+        if SMAppService.mainApp.status == .enabled {
+            return nil
+        }
+        return setEnabled(true)
+    }
+
     static func openSystemLoginItemsSettings() {
         SMAppService.openSystemSettingsLoginItems()
     }

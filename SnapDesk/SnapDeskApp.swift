@@ -78,6 +78,7 @@ final class SnapDeskAppController {
         }
 
         handleLaunchArguments()
+        _ = LaunchAtLoginService.syncOnAppLaunch(preferences: prefs)
     }
 
     func openEditor(for result: CaptureResult, initialStatusMessage: String? = nil) {

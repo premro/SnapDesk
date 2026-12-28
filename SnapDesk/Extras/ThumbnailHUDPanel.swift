@@ -130,7 +130,7 @@ private struct ThumbnailPreviewCard: View {
                 }
             }
 
-            // Rounded draggable preview image (single-click opens Editor; drag shares PNG)
+            // Rounded draggable preview image (drag shares PNG; click pencil icon to open Editor)
             Image(nsImage: NSImage(cgImage: capture.cgImage, size: capture.pointSize))
                 .resizable()
                 .scaledToFit()
@@ -143,16 +143,13 @@ private struct ThumbnailPreviewCard: View {
                         .strokeBorder(.white.opacity(0.12), lineWidth: 0.75)
                 )
                 .contentShape(Rectangle())
-                .onTapGesture {
-                    onEdit()
-                }
                 .onDrag {
                     if let url = ExportService.writeTemporaryDragFile(for: capture.cgImage) {
                         return NSItemProvider(object: url as NSURL)
                     }
                     return NSItemProvider()
                 }
-                .help("Click to open in Editor, or drag to drop into another app")
+                .help("Drag to drop PNG into another app, or click the pencil icon to edit")
 
             // Bottom icon bar: Edit, Copy, Save, OCR, Pin (matches compact floating card layout)
             HStack(spacing: 4) {

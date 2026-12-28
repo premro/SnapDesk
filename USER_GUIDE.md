@@ -8,11 +8,11 @@ Welcome to **SnapDesk**, a fast, private macOS screenshot, clipboard history, an
 
 ## 1. Getting Started & Permissions
 
-SnapDesk runs cleanly in your macOS menu bar with two icons: the **viewfinder** icon for captures & tools, and the **paperclip** icon for instant CopyClip-style clipboard history with rich image thumbnail previews.
+SnapDesk runs cleanly in the background in your macOS menu bar (`LSUIElement`, no Dock icon when idle) with two icons: the **viewfinder** icon for captures & tools, and the **paperclip** icon for instant CopyClip-style clipboard history with rich image thumbnail previews.
 
 - **Screen Recording Permission:** Required only when taking screenshots or guided scrolling captures. Click **Permissions…** in the SnapDesk menu to inspect status or open **System Settings → Privacy & Security → Screen Recording**.
 - **Folder Access:** Requested only when you choose a Default Save Folder or open/save files.
-- **Launch at Login:** Optional toggle under **Settings & Hotkeys… → General → Startup**.
+- **Launch at Login (Automatic):** Registered automatically on launch via macOS `SMAppService` so SnapDesk starts in the background after a Mac restart (toggle anytime under **Settings & Hotkeys… → General → Startup**).
 
 ---
 
@@ -27,11 +27,12 @@ Open the SnapDesk menu bar icon or press your configured global hotkeys:
 | **Capture Full Screen** | `⌥⇧3` | Captures the display under your mouse pointer. |
 | **Repeat Last Area** | `⌥⇧R` | Immediately re-captures your most recent area selection. |
 | **Delayed Capture** | `⌥⇧D` | Shows a `3s / 5s / 10s` countdown HUD before capturing the active display. |
-| **Scrolling Capture (Guided)** | `⌥⇧S` | Select a region, then **scroll down slowly** with your trackpad or mouse wheel while SnapDesk stitches slices live. Click **Finish & Edit** when done. |
+| **Scrolling Capture (Guided)** | `⌥⇧S` | Select a region, then **scroll down slowly** with your trackpad or mouse wheel while SnapDesk stitches slices live. Click **Finish** when done. |
 | **Screen Color Picker** | `⌥⇧C` | Opens the Color & Contrast window and launches the system screen sampler. |
 
 ### Post-Capture Workflow
 - By default, SnapDesk **copies the screenshot to your clipboard automatically** and presents a sleek **Floating Thumbnail Card** with quick icons for **Edit** (pencil), **Copy**, **Save**, **OCR**, and **Pin**, plus drag-and-drop PNG export and `×` dismiss.
+- The **Editor window does not open automatically** after a screenshot—click the **Edit (`pencil`)** icon on the floating card whenever you want to annotate or inspect.
 - Clicking **Copy**, **Save**, **OCR**, **Edit**, or **Pin** on the floating card immediately performs the action and dismisses the card from your screen.
 - Prefer jumping straight into the Editor? Enable **Open full editor immediately after capture** in **Settings & Hotkeys… → General**.
 
@@ -43,7 +44,7 @@ Open the SnapDesk menu bar icon or press your configured global hotkeys:
 
 ## 3. Editing & Annotating
 
-Click the **Edit** (pencil) button or thumbnail preview to open the **SnapDesk Editor**:
+Click the **Edit** (`pencil`) icon on the floating thumbnail card to open the **SnapDesk Editor**:
 
 - **Top Toolbar:** Left actions (**Copy**, **Copy & Close**, **Save…**, **Pin**, **Clipboard History**), center icon-first tool strip, **`…`** menu (**Copy & Close**, **Resize**, **Expand Canvas**, **Add Image Overlay**, **Rulers**), **OCR**, **QR**, **Undo / Redo**, live **`#HEX` (`Tab` to copy)**, **Image size**, and **Zoom**.
 - **Drawing Tools:** Select (`cursor`), Arrow, Line, Rectangle, Ellipse, Freehand, Highlighter, Text (click canvas to enter text), and **Step Numbers (`1, 2, 3…`)** with counter/reset controls in the inspector.
