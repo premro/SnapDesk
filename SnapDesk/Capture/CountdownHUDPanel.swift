@@ -17,7 +17,8 @@ final class CountdownHUDPanel {
 
         let hosting = NSHostingView(rootView: contentView)
         let panelSize = NSSize(width: 240, height: 96)
-        let screenFrame = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 800)
+        let targetScreen = ScreenCaptureService.screenUnderMouse() ?? NSScreen.main ?? NSScreen.screens.first
+        let screenFrame = targetScreen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 800)
         let origin = NSPoint(
             x: screenFrame.midX - panelSize.width / 2,
             y: screenFrame.maxY - panelSize.height - 40

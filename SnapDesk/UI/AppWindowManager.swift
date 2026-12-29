@@ -203,7 +203,6 @@ final class AppWindowManager: NSObject, NSWindowDelegate {
             NSApp.setActivationPolicy(.regular)
         }
         window.deminiaturize(nil)
-        NSRunningApplication.current.activate(options: [.activateAllWindows])
         NSApp.activate(ignoringOtherApps: true)
         window.orderFrontRegardless()
         window.makeKeyAndOrderFront(nil)
