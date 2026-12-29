@@ -44,26 +44,46 @@ enum SnapDeskPermission: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+enum ScreenRecordingProbeResult {
+    case granted
+    case denied
+    case transientFailure(Error)
+}
+
 enum PermissionService {
     static func hasScreenRecordingPermission() -> Bool {
         CGPreflightScreenCaptureAccess()
     }
 
-    static func probeScreenRecordingAccess() async -> Bool {
+    static func probeScreenRecordingAccessDetailed() async -> ScreenRecordingProbeResult {
         if CGPreflightScreenCaptureAccess() {
-            return true
+            return .granted
         }
         do {
             let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
-            guard let display = content.displays.first else { return false }
+            guard let display = content.displays.first else {
+                return .denied
+            }
             let filter = SCContentFilter(display: display, excludingApplications: [], exceptingWindows: [])
             let config = SCStreamConfiguration()
             config.width = 2
             config.height = 2
             config.scalesToFit = true
             _ = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
-            return true
+            return .granted
         } catch {
+            if isPermissionDeniedError(error) || !CGPreflightScreenCaptureAccess() {
+                return .denied
+            }
+            return .transientFailure(error)
+        }
+    }
+
+    static func probeScreenRecordingAccess() async -> Bool {
+        switch await probeScreenRecordingAccessDetailed() {
+        case .granted:
+            return true
+        case .denied, .transientFailure:
             return false
         }
     }

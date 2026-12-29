@@ -26,20 +26,26 @@ final class CaptureCoordinator {
 
     func performCapture(mode: CaptureMode) {
         guard !isCapturing else { return }
+        isCapturing = true
 
         Task {
-            let granted = await PermissionService.probeScreenRecordingAccess()
-            guard granted else {
+            let probeResult = await PermissionService.probeScreenRecordingAccessDetailed()
+            switch probeResult {
+            case .granted:
+                await executeCapture(mode: mode)
+            case .denied:
+                isCapturing = false
                 showsPermissionPrompt = true
                 onPermissionRequired?()
-                return
+            case .transientFailure(let error):
+                isCapturing = false
+                lastErrorMessage = error.localizedDescription
+                onCaptureError?(error.localizedDescription)
             }
-            await executeCapture(mode: mode)
         }
     }
 
     private func executeCapture(mode: CaptureMode) async {
-        isCapturing = true
         lastErrorMessage = nil
         defer { isCapturing = false }
 
@@ -140,6 +146,10 @@ final class CaptureCoordinator {
                     return
                 }
             }
+        } catch is CancellationError {
+            return
+        } catch ScreenCaptureError.captureCancelled {
+            return
         } catch {
             if PermissionService.isPermissionDeniedError(error) {
                 showsPermissionPrompt = true

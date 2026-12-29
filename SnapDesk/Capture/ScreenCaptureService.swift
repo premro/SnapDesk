@@ -162,10 +162,42 @@ final class ScreenCaptureService {
     }
 
     static func primaryScreenHeight() -> CGFloat {
-        if let primary = NSScreen.screens.first(where: { $0.frame.origin == .zero }) {
+        let mainID = CGMainDisplayID()
+        if let primary = NSScreen.screens.first(where: {
+            ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value == mainID
+        }) {
             return primary.frame.height
         }
+        if let zeroOrigin = NSScreen.screens.first(where: { $0.frame.origin == .zero }) {
+            return zeroOrigin.frame.height
+        }
         return NSScreen.screens.first?.frame.height ?? 1080
+    }
+
+    static func screenUnderMouse() -> NSScreen? {
+        let mouse = NSEvent.mouseLocation
+        return NSScreen.screens.first { $0.frame.contains(mouse) }
+    }
+
+    static func targetScreen(forQuartzRect quartzRect: CGRect?) -> NSScreen? {
+        if let quartzRect, !quartzRect.isNull, !quartzRect.isEmpty {
+            let appKitRect = ScreenCoordinateConverter.quartzGlobalToAppKitGlobal(
+                quartzRect,
+                primaryScreenHeight: primaryScreenHeight()
+            )
+            let center = CGPoint(x: appKitRect.midX, y: appKitRect.midY)
+            if let containing = NSScreen.screens.first(where: { $0.frame.contains(center) }) {
+                return containing
+            }
+            if let intersecting = NSScreen.screens
+                .map({ screen in (screen, screen.frame.intersection(appKitRect)) })
+                .filter({ !$0.1.isNull && !$0.1.isEmpty })
+                .max(by: { ($0.1.width * $0.1.height) < ($1.1.width * $1.1.height) })?
+                .0 {
+                return intersecting
+            }
+        }
+        return screenUnderMouse() ?? NSScreen.main ?? NSScreen.screens.first
     }
 
     private func currentAppExcluded(from apps: [SCRunningApplication]) -> [SCRunningApplication] {

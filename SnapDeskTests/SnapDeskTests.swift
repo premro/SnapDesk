@@ -44,6 +44,22 @@ struct SnapDeskPhase1Tests {
             displayQuartzFrame: secondaryDisplayFrame
         )
         #expect(clamped == CGRect(x: 2480, y: 1300, width: 80, height: 140))
+
+        // Secondary display positioned to the left (negative X) and above primary (982pt tall)
+        let primaryHeight: CGFloat = 982
+        let leftQuartzFrame = CGRect(x: -1920, y: -98, width: 1920, height: 1080)
+        let leftAppKitGlobalSelection = CGRect(x: -1820, y: 100, width: 200, height: 300)
+        let leftQuartzSelection = ScreenCoordinateConverter.appKitGlobalToQuartzGlobal(
+            leftAppKitGlobalSelection,
+            primaryScreenHeight: primaryHeight
+        )
+        #expect(leftQuartzSelection == CGRect(x: -1820, y: 582, width: 200, height: 300))
+
+        let leftLocal = ScreenCoordinateConverter.displayLocalSourceRect(
+            quartzGlobalRect: leftQuartzSelection,
+            displayQuartzFrame: leftQuartzFrame
+        )
+        #expect(leftLocal == CGRect(x: 100, y: 680, width: 200, height: 300))
     }
 
     @Test func normalizedRectHandlesNegativeDrag() {

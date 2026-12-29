@@ -53,7 +53,8 @@ final class ThumbnailHUDPanel {
 
         let hosting = NSHostingView(rootView: view)
         let size = NSSize(width: 266, height: 204)
-        let screenFrame = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 800)
+        let targetScreen = ScreenCaptureService.targetScreen(forQuartzRect: capture.sourceRect)
+        let screenFrame = targetScreen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 800)
         let origin = NSPoint(x: screenFrame.maxX - size.width - 22, y: screenFrame.minY + 22)
 
         let panel = NSPanel(

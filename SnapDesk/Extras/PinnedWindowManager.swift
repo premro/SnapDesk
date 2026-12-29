@@ -29,7 +29,8 @@ final class PinnedWindowManager {
 
         let hosting = NSHostingView(rootView: view)
         let offset = CGFloat(panels.count % 5) * 24
-        let screenFrame = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 800)
+        let targetScreen = ScreenCaptureService.targetScreen(forQuartzRect: result.sourceRect)
+        let screenFrame = targetScreen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 800)
         let origin = NSPoint(
             x: screenFrame.maxX - w - 36 - offset,
             y: screenFrame.maxY - h - 48 - offset

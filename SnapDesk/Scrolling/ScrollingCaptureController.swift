@@ -24,6 +24,7 @@ final class ScrollingCaptureController: NSObject {
     private var previousFrame: CGImage?
     private var accumulatedImage: CGImage?
     private var scaleFactor: CGFloat = 2.0
+    private var targetQuartzRect: CGRect?
     private var continuation: CheckedContinuation<CaptureResult?, Never>?
 
     func startGuidedCapture(
@@ -40,6 +41,7 @@ final class ScrollingCaptureController: NSObject {
         }
 
         self.scaleFactor = scaleFactor
+        self.targetQuartzRect = quartzGlobalRect
         self.previousFrame = nil
         self.accumulatedImage = nil
         self.hudState.frameCount = 0
@@ -126,7 +128,8 @@ final class ScrollingCaptureController: NSObject {
         )
         let hosting = NSHostingView(rootView: view)
         let panelSize = NSSize(width: 360, height: 112)
-        let screenFrame = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 800)
+        let targetScreen = ScreenCaptureService.targetScreen(forQuartzRect: targetQuartzRect)
+        let screenFrame = targetScreen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 800)
         let origin = NSPoint(x: screenFrame.midX - panelSize.width / 2, y: screenFrame.minY + 36)
 
         let panel = NSPanel(
@@ -155,6 +158,8 @@ final class ScrollingCaptureController: NSObject {
         hudPanel = nil
 
         let finalImage = cancelled ? nil : accumulatedImage
+        let capturedSourceRect = targetQuartzRect
+        targetQuartzRect = nil
         accumulatedImage = nil
         previousFrame = nil
 
@@ -169,7 +174,8 @@ final class ScrollingCaptureController: NSObject {
                     returning: CaptureResult(
                         cgImage: finalImage,
                         backingScaleFactor: scaleFactor,
-                        mode: .scrolling
+                        mode: .scrolling,
+                        sourceRect: capturedSourceRect
                     )
                 )
             } else {
